@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo: Do Campo à Mesa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Jornada: Do Campo à Mesa</h1>
+        <p>Ordene as etapas corretamente para descobrir como o alimento chega até você!</p>
+    </header>
+
+    <main class="game-container">
+        <section class="slots-container" id="slots-container">
+            <div class="slot" data-step="1">
+                <span class="slot-number">1</span>
+                <p>Preparação e Plantio</p>
+            </div>
+            <div class="slot" data-step="2">
+                <span class="slot-number">2</span>
+                <p>Colheita</p>
+            </div>
+            <div class="slot" data-step="3">
+                <span class="slot-number">3</span>
+                <p>Transporte e Distribuição</p>
+            </div>
+            <div class="slot" data-step="4">
+                <span class="slot-number">4</span>
+                <p>Sua Mesa</p>
+            </div>
+        </section>
+
+        <hr>
+
+        <section class="cards-container" id="cards-container">
+            <div class="card" data-step="3" draggable="true">
+                <img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=400" alt="Caminhão de transporte">
+                <h3>Transporte</h3>
+            </div>
+            <div class="card" data-step="1" draggable="true">
+                <img src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?w=400" alt="Campo plantado">
+                <h3>Plantio</h3>
+            </div>
+            <div class="card" data-step="4" draggable="true">
+                <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=400" alt="Prato de comida saudável">
+                <h3>Consumo</h3>
+            </div>
+            <div class="card" data-step="2" draggable="true">
+                <img src="https://images.unsplash.com/photo-1595855759920-86582396756a?w=400" alt="Colheita manual ou mecânica">
+                <h3>Colheita</h3>
+            </div>
+        </section>
+
+        <div class="control-panel">
+            <button id="check-btn">Verificar Respostas</button>
+            <p id="feedback-message" class="message"></p>
+        </div>
+    </main>
+
+    <script>
+        // Lógica simples de seleção e validação do jogo
+        const cards = document.querySelectorAll('.card');
+        const slots = document.querySelectorAll('.slot');
+        const checkBtn = document.getElementById('check-btn');
+        const feedback = document.getElementById('feedback-message');
+        
+        let selectedCard = null;
+
+        // Mecânica de clique para selecionar e mover
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                cards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedCard = card;
+            });
+        });
+
+        slots.forEach(slot => {
+            slot.addEventListener('click', () => {
+                if (selectedCard) {
+                    // Se o slot já tem uma carta, remove ela
+                    const existingCard = slot.querySelector('.card');
+                    if (existingCard) {
+                        document.getElementById('cards-container').appendChild(existingCard);
+                    }
+                    
+                    slot.appendChild(selectedCard);
+                    selectedCard.classList.remove('selected');
+                    selectedCard = null;
+                }
+            });
+        });
+
+        // Verificar se acertou a ordem
+        checkBtn.addEventListener('click', () => {
+            let allCorrect = true;
+            let totalPlaced = 0;
+
+            slots.forEach(slot => {
+                const card = slot.querySelector('.card');
+                if (card) {
+                    totalPlaced++;
+                    if (slot.dataset.step === card.dataset.step) {
+                        slot.style.borderColor = "#2ecc71"; // Verde se correto
+                    } else {
+                        slot.style.borderColor = "#e74c3c"; // Vermelho se errado
+                        allCorrect = false;
+                    }
+                } else {
+                    allCorrect = false;
+                }
+            });
+
+            if (totalPlaced < 4) {
+                feedback.textContent = "Por favor, coloque todas as cartas nos espaços antes de verificar!";
+                feedback.style.color = "#e67e22";
+            } else if (allCorrect) {
+                feedback.textContent = "Parabéns! Você ordenou a cadeia produtiva perfeitamente! 🎉";
+                feedback.style.color = "#2ecc71";
+            } else {
+                feedback.textContent = "Algumas etapas estão fora de ordem. Tente novamente!";
+                feedback.style.color = "#e74c3c";
+            }
+        });
+    </script>
+</body>
+</html>
